@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<title>Слоги и домики</title>
+<style>
+  :root{
+    --blue:#4f86ff;
+    --green:#49b96e;
+    --sky1:#9fddff;
+    --sky2:#dff7ff;
+    --grass1:#9be07d;
+    --grass2:#66c96a;
+    --ink:#1f2a37;
+    --card:#ffffffee;
+    --shadow:0 10px 24px rgba(0,0,0,.12);
+    --radius:22px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 14%, rgba(255,255,255,.9) 0 38px, transparent 40px),
+      radial-gradient(circle at 18% 12%, rgba(255,255,255,.8) 0 28px, transparent 30px),
+      radial-gradient(circle at 79% 16%, rgba(255,255,255,.92) 0 42px, transparent 44px),
+      radial-gradient(circle at 86% 13%, rgba(255,255,255,.78) 0 30px, transparent 32px),
+      linear-gradient(var(--sky1), var(--sky2) 42%, #dff7cf 42%, #b8ef98 58%, var(--grass1) 58%, var(--grass2));
+    overflow-x:hidden;
+    -webkit-user-select:none;
+    user-select:none;
+  }
+  .wrap{
+    min-height:100%;
+    padding:18px 14px 26px;
+    position:relative;
+    overflow:hidden;
+  }
+  h1{
+    margin:0;
+    text-align:center;
+    font-size:clamp(28px, 5vw, 38px);
+    line-height:1.1;
+    text-shadow:0 2px 0 rgba(255,255,255,.45);
+  }
+  .subtitle{
+    text-align:center;
+    margin:8px auto 14px;
+    max-width:700px;
+    font-size:16px;
+    background:var(--card);
+    padding:10px 14px;
+    border-radius:999px;
+    box-shadow:var(--shadow);
+  }
+  .scene{
+    position:relative;
+    max-width:1100px;
+    margin:0 auto;
+  }
+
+  .flower{
+    position:absolute;
+    bottom:18px;
+    width:54px;height:54px;
+    animation:sway 3.2s ease-in-out infinite;
+    opacity:.95;
+  }
+  .flower:before,.flower:after,.flower i,.flower b{
+    content:"";
+    position:absolute;
+    width:18px;height:18px;
+    border-radius:50%;
+    background:#ffb7d5;
+    left:18px;top:0;
+    box-shadow:0 0 0 2px rgba(255,255,255,.4) inset;
+  }
+  .flower:after{ left:0; top:18px; }
+  .flower i{ left:36px; top:18px; display:block; }
+  .flower b{ left:18px; top:36px; display:block; }
+  .flower span{
+    position:absolute; left:18px; top:18px; width:18px; height:18px; border-radius:50%; background:#ffd34d;
+  }
+  .flower em{
+    position:absolute; left:25px; top:34px; width:4px; height:35px; background:#2f9b48; border-radius:4px;
+  }
+  @keyframes sway{
+    0%,100%{ transform:rotate(-2deg) }
+    50%{ transform:rotate(2deg) }
+  }
+
+  .houses{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+    align-items:start;
+    margin-top:14px;
+  }
+  @media (max-width: 760px){
+    .houses{ grid-template-columns:1fr; }
+  }
+  .house{
+    position:relative;
+    background:rgba(255,255,255,.78);
+    backdrop-filter: blur(4px);
+    border-radius:var(--radius);
+    padding:18px 14px 14px;
+    box-shadow:var(--shadow);
+    min-height:270px;
+  }
+  .roof{
+    position:relative;
+    margin:0 auto 12px;
+    width:82%;
+    height:72px;
+    clip-path:polygon(50% 0%, 100% 100%, 0% 100%);
+    filter:drop-shadow(0 5px 0 rgba(0,0,0,.08));
+  }
+  .roof.blue{ background:linear-gradient(#7ca8ff, #3c74ee); }
+  .roof.green{ background:linear-gradient(#76dc97, #33a75c); }
+
+  .house-body{
+    position:relative;
+    margin:0 auto;
+    width:86%;
+    min-height:140px;
+    padding:14px 10px 18px;
+    background:#fff7eb;
+    border-radius:18px;
+    border:4px solid #f4d9a8;
+    box-shadow:inset 0 -8px 0 rgba(0,0,0,.04);
+  }
+  .title{
+    font-weight:800;
+    text-align:center;
+    font-size:24px;
+    margin-bottom:10px;
+  }
+  .dropzone{
+    min-height:82px;
+    background:linear-gradient(#fff, #fff6ec);
+    border:2px dashed rgba(0,0,0,.13);
+    border-radius:16px;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    align-content:flex-start;
+    gap:10px;
+    padding:12px;
+  }
+  .door{
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    bottom:-4px;
+    width:68px;height:80px;
+    border-radius:18px 18px 8px 8px;
+    background:linear-gradient(#b97851, #935f3f);
+    box-shadow:inset -10px 0 0 rgba(255,255,255,.08);
+  }
+  .knob{
+    position:absolute;
+    right:14px; top:42px;
+    width:10px;height:10px;border-radius:50%; background:#ffd470;
+  }
+  .house-btn{
+    width:100%;
+    margin-top:12px;
+    border:none;
+    border-radius:16px;
+    padding:14px 12px;
+    color:#fff;
+    font-size:18px;
+    font-weight:800;
+    letter-spacing:.2px;
+    box-shadow:0 6px 0 rgba(0,0,0,.12);
+    cursor:pointer;
+  }
+  .house-btn:active{ transform:translateY(2px); box-shadow:0 4px 0 rgba(0,0,0,.12); }
+  .house-btn.blue{ background:var(--blue); }
+  .house-btn.green{ background:var(--green); }
+
+  .tray-card{
+    max-width:1100px;
+    margin:16px auto 0;
+    background:rgba(255,255,255,.84);
+    backdrop-filter: blur(4px);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:14px;
+  }
+  .tray-title{
+    text-align:center;
+    font-size:20px;
+    font-weight:800;
+    margin:0 0 10px;
+  }
+  .tray{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    justify-content:center;
+  }
+  .tile{
+    min-width:66px;
+    text-align:center;
+    padding:14px 14px;
+    border-radius:18px;
+    background:#fff;
+    border:2px solid rgba(0,0,0,.14);
+    box-shadow:0 4px 0 rgba(0,0,0,.08);
+    font-size:26px;
+    font-weight:900;
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease, outline .12s ease;
+  }
+  .tile:active{ transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.08); }
+  .tile.selected{
+    outline:4px solid #ffb23e;
+    transform:translateY(-2px) scale(1.03);
+  }
+  .tile.locked{
+    cursor:default;
+    pointer-events:none;
+    background:#fffef8;
+    border-color:rgba(0,0,0,.08);
+    box-shadow:none;
+  }
+
+  .status{
+    max-width:1100px;
+    margin:10px auto 0;
+    text-align:center;
+    min-height:28px;
+    font-size:18px;
+    font-weight:800;
+    text-shadow:0 1px 0 rgba(255,255,255,.65);
+  }
+
+  .legend{
+    max-width:1100px;
+    margin:12px auto 0;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .pill{
+    background:rgba(255,255,255,.85);
+    box-shadow:var(--shadow);
+    border-radius:999px;
+    padding:8px 12px;
+    font-size:14px;
+    font-weight:700;
+  }
+
+  .butterfly{
+    position:fixed;
+    bottom:-50px;
+    font-size:30px;
+    pointer-events:none;
+    animation:flyUp linear forwards;
+    filter:drop-shadow(0 3px 3px rgba(0,0,0,.18));
+  }
+  @keyframes flyUp{
+    0%{ transform:translate(0,0) rotate(0deg) scale(.8); opacity:0; }
+    10%{ opacity:1; }
+    50%{ transform:translate(var(--dx1), -45vh) rotate(40deg) scale(1); }
+    100%{ transform:translate(var(--dx2), -110vh) rotate(-40deg) scale(1.1); opacity:0; }
+  }
+
+  .overlay{
+    position:fixed;
+    inset:0;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    background:rgba(33,41,52,.26);
+  }
+  .overlay.show{ display:flex; }
+  .modal{
+    max-width:500px;
+    width:100%;
+    background:#fffef7;
+    border-radius:28px;
+    padding:22px 18px 18px;
+    box-shadow:0 24px 60px rgba(0,0,0,.22);
+    text-align:center;
+  }
+  .modal h2{
+    margin:4px 0 10px;
+    font-size:34px;
+  }
+  .modal p{
+    margin:0 0 16px;
+    font-size:18px;
+  }
+  .restart{
+    width:100%;
+    border:none;
+    border-radius:18px;
+    padding:14px;
+    background:linear-gradient(#ffb347, #ff8e1a);
+    color:#fff;
+    font-weight:900;
+    font-size:18px;
+    box-shadow:0 6px 0 rgba(0,0,0,.14);
+  }
+
+  .bird{
+    position:absolute;
+    top:82px;
+    font-size:28px;
+    animation:bird 14s linear infinite;
+    opacity:.85;
+  }
+  @keyframes bird{
+    from{ left:-40px; transform:translateY(0) }
+    50%{ transform:translateY(8px) }
+    to{ left:calc(100% + 40px); transform:translateY(0) }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="bird">🐦</div>
+    <h1>Весенние домики</h1>
+    <div class="subtitle">Выбери слог внизу, потом нажми на нужный домик. Когда всё будет правильно, бабочки полетят, а голос скажет: «Молодец!»</div>
+
+    <div class="scene">
+      <div class="houses">
+        <section class="house">
+          <div class="roof blue"></div>
+          <div class="house-body">
+            <div class="title">Синий дом</div>
+            <div class="dropzone" id="blueZone"></div>
+            <div class="door"><div class="knob"></div></div>
+          </div>
+          <button class="house-btn blue" id="blueBtn">Положить в синий дом</button>
+        </section>
+
+        <section class="house">
+          <div class="roof green"></div>
+          <div class="house-body">
+            <div class="title">Зелёный дом</div>
+            <div class="dropzone" id="greenZone"></div>
+            <div class="door"><div class="knob"></div></div>
+          </div>
+          <button class="house-btn green" id="greenBtn">Положить в зелёный дом</button>
+        </section>
+      </div>
+    </div>
+
+    <div class="status" id="status">Выбери любой слог.</div>
+
+    <div class="legend">
+      <div class="pill">🌸 Весенний пейзаж</div>
+      <div class="pill">🔊 Есть звуки</div>
+      <div class="pill">🗣 Голос «Молодец!»</div>
+      <div class="pill">🦋 Бабочки в конце</div>
+    </div>
+
+    <div class="tray-card">
+      <div class="tray-title">Слоги</div>
+      <div class="tray" id="tray"></div>
+    </div>
+
+    <div class="flower" style="left:3%;"><i></i><b></b><span></span><em></em></div>
+    <div class="flower" style="left:11%; transform:scale(.86);"><i></i><b></b><span></span><em></em></div>
+    <div class="flower" style="right:8%;"><i></i><b></b><span></span><em></em></div>
+    <div class="flower" style="right:18%; transform:scale(.9);"><i></i><b></b><span></span><em></em></div>
+
+    <div class="overlay" id="overlay">
+      <div class="modal">
+        <div style="font-size:54px;">🦋🎉🌷</div>
+        <h2>Молодец!</h2>
+        <p>Все слоги распределены правильно.</p>
+        <button class="restart" id="restartBtn">Сыграть ещё раз</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const BLUE = ["ЖИ","ПА","РО","ТУ","ТЫ","ШИ","ЦИ"];
+  const GREEN = ["ПИ","МЮ","НЯ","СЁ","ЧА","ЩА","ДЕ"];
+  const ALL = [...BLUE, ...GREEN];
+
+  const tray = document.getElementById('tray');
+  const blueZone = document.getElementById('blueZone');
+  const greenZone = document.getElementById('greenZone');
+  const blueBtn = document.getElementById('blueBtn');
+  const greenBtn = document.getElementById('greenBtn');
+  const statusEl = document.getElementById('status');
+  const overlay = document.getElementById('overlay');
+  const restartBtn = document.getElementById('restartBtn');
+
+  let selected = null;
+  let placed = 0;
+  let audioCtx = null;
+
+  function shuffle(arr){
+    const a = [...arr];
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  function setStatus(text, ok=null){
+    statusEl.textContent = text;
+    if (ok === true) statusEl.style.color = '#127a2e';
+    else if (ok === false) statusEl.style.color = '#a32828';
+    else statusEl.style.color = '';
+  }
+
+  function ensureAudio(){
+    if (!audioCtx){
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function tone(freq, start, dur, type='sine', gainValue=.08){
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(gainValue, start + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(start);
+    osc.stop(start + dur + 0.02);
+  }
+
+  function playCorrect(){
+    ensureAudio();
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + 0.01;
+    tone(659, t, 0.12, 'triangle', .08);
+    tone(784, t + 0.10, 0.16, 'triangle', .08);
+  }
+
+  function playWrong(){
+    ensureAudio();
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + 0.01;
+    tone(220, t, 0.14, 'sawtooth', .05);
+    tone(180, t + 0.12, 0.16, 'sawtooth', .05);
+  }
+
+  function playWin(){
+    ensureAudio();
+    if (!audioCtx) return;
+    const notes = [523,659,784,1047,988,1175];
+    let t = audioCtx.currentTime + 0.02;
+    notes.forEach((f,i)=>{
+      tone(f, t + i*0.11, 0.18, 'triangle', .09);
+    });
+  }
+
+  function speakWin(){
+    try{
+      if (!('speechSynthesis' in window)) return;
+      const u = new SpeechSynthesisUtterance('Молодец!');
+      u.lang = 'ru-RU';
+      u.rate = 0.95;
+      u.pitch = 1.05;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  function createTile(text){
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'tile';
+    el.textContent = text;
+    el.setAttribute('aria-label', 'Слог ' + text);
+
+    el.addEventListener('click', () => {
+      ensureAudio();
+      if (selected) selected.classList.remove('selected');
+      selected = el;
+      selected.classList.add('selected');
+      setStatus('Выбран слог: ' + text + '. Теперь нажми на домик.', null);
+    });
+    return el;
+  }
+
+  function lockPlacedTile(tile){
+    tile.classList.remove('selected');
+    tile.classList.add('locked');
+    tile.disabled = true;
+  }
+
+  function placeTo(color){
+    ensureAudio();
+    if (!selected){
+      setStatus('Сначала выбери слог внизу.', false);
+      return;
+    }
+
+    const syll = selected.textContent;
+    const correct = (color === 'blue' && BLUE.includes(syll)) ||
+                    (color === 'green' && GREEN.includes(syll));
+
+    if (!correct){
+      playWrong();
+      setStatus('Не подходит. Попробуй другой домик.', false);
+      return;
+    }
+
+    const target = color === 'blue' ? blueZone : greenZone;
+    target.appendChild(selected);
+    lockPlacedTile(selected);
+    selected = null;
+    placed += 1;
+    playCorrect();
+    setStatus('Правильно!', true);
+
+    if (placed === ALL.length){
+      celebrate();
+    }
+  }
+
+  function butterflyBurst(){
+    const count = 18;
+    for(let i=0;i<count;i++){
+      const b = document.createElement('div');
+      b.className = 'butterfly';
+      b.textContent = i % 3 === 0 ? '🦋' : (i % 3 === 1 ? '🌸' : '🦋');
+      b.style.left = Math.floor(Math.random()*95) + 'vw';
+      b.style.setProperty('--dx1', (Math.random()*120 - 60) + 'px');
+      b.style.setProperty('--dx2', (Math.random()*260 - 130) + 'px');
+      b.style.animationDuration = (4 + Math.random()*3) + 's';
+      document.body.appendChild(b);
+      setTimeout(() => b.remove(), 7500);
+    }
+  }
+
+  function celebrate(){
+    playWin();
+    butterflyBurst();
+    setStatus('Все слоги на своих местах!', true);
+    setTimeout(() => {
+      speakWin();
+      overlay.classList.add('show');
+    }, 250);
+  }
+
+  function init(){
+    tray.innerHTML = '';
+    blueZone.innerHTML = '';
+    greenZone.innerHTML = '';
+    selected = null;
+    placed = 0;
+    setStatus('Выбери любой слог.');
+
+    shuffle(ALL).forEach(s => tray.appendChild(createTile(s)));
+  }
+
+  blueBtn.addEventListener('click', () => placeTo('blue'));
+  greenBtn.addEventListener('click', () => placeTo('green'));
+  restartBtn.addEventListener('click', () => {
+    overlay.classList.remove('show');
+    init();
+  });
+
+  document.addEventListener('touchstart', ensureAudio, {once:true});
+  document.addEventListener('click', ensureAudio, {once:true});
+
+  init();
+})();
+</script>
+</body>
+</html>
